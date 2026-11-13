@@ -96,6 +96,12 @@ void Camera::update(float dt) {
     clampToWorldBounds();
 }
 
+void Camera::SnapToInterval(int interval) {
+    Point position = Point(round(cameraX), round(cameraY)).SnapToInterval(interval);
+    cameraX = position.x;
+    cameraY = position.y;
+}
+
 void Camera::snapTo(float targetX, float targetY) {
     cameraX = targetX - halfScreenWidth();
     lookAhead = 0.0;

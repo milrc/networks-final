@@ -14,17 +14,19 @@ int error(string s) {
     return -1;
 }
 
-int init(SDL_Window* &window, SDL_Renderer* &renderer, int width, int height) {
+int init(SDL_Window* &window, SDL_Renderer* &renderer) {
     // Initialize SDL
     if (SDL_Init(SDL_INIT_VIDEO) < 0) return error("SDL could not initialize");
 
     // Create window
-    window = SDL_CreateWindow("Networks", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, width, height, SDL_WINDOW_SHOWN);
+    window = SDL_CreateWindow("Networks", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, SCREEN_W, SCREEN_H, SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
     if (window == NULL) return error("Window could not be created");
-
+    
     // Create renderer
     renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
     if (renderer == NULL) return error("Renderer could not be created");
+
+    SDL_RenderSetLogicalSize(renderer, SCREEN_W, SCREEN_H);
 
     return 0;
 }
@@ -39,7 +41,7 @@ int main(int argc, char* args[]) {
     SDL_Window* window;
     SDL_Renderer* renderer;
     
-    if (init(window, renderer, 640, 480) != 0)
+    if (init(window, renderer) != 0)
         return -1;
 
     SDL_Event event;
@@ -70,6 +72,7 @@ int main(int argc, char* args[]) {
         Physics::GetInstance().Update(1.0/60.0); // update all rigidbodies, including the boxes
         player.Update(1.0/60.0);
         Camera::GetInstance().update(1.0/60.0);
+        Camera::GetInstance().SnapToInterval(GRID_SIZE);
 
         SDL_SetRenderDrawColor(renderer, BLACK, 0xFF);
         SDL_RenderClear(renderer);

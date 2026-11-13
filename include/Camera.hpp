@@ -30,6 +30,7 @@ public:
     void snapToTarget(); // Jump straight to the target with no smoothing
     void update(float dt);
 
+    void SnapToInterval(int interval);
     void setScreenSize(int w, int h);
     void setWorldSize(int world_w, int world_h);
     void setLookAhead(float pixels);
