@@ -1,0 +1,89 @@
+#include <iostream>
+#include <SDL2/SDL.h>
+#include "Player.hpp"
+#include "Camera.hpp"
+#include "RigidBody.hpp"
+#include "Physics.hpp"
+#include "Global.h"
+#include "Box.hpp"
+
+using namespace std;
+
+int error(string s) {
+    cerr << s << "! SDL Error: " << SDL_GetError() << endl;
+    return -1;
+}
+
+int init(SDL_Window* &window, SDL_Renderer* &renderer, int width, int height) {
+    // Initialize SDL
+    if (SDL_Init(SDL_INIT_VIDEO) < 0) return error("SDL could not initialize");
+
+    // Create window
+    window = SDL_CreateWindow("Networks", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, width, height, SDL_WINDOW_SHOWN);
+    if (window == NULL) return error("Window could not be created");
+
+    // Create renderer
+    renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    if (renderer == NULL) return error("Renderer could not be created");
+
+    return 0;
+}
+
+void cleanup(SDL_Window* &window, SDL_Renderer* &renderer) {
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+}
+
+int main(int argc, char* args[]) {
+    SDL_Window* window;
+    SDL_Renderer* renderer;
+    
+    if (init(window, renderer, 640, 480) != 0)
+        return -1;
+
+    SDL_Event event;
+    Player player = Player("Player.bmp", renderer);
+    std::vector<Box> boxes = {
+        Box({200, 390}, 80, 40, true, GRAY, renderer),  // box 1
+        Box({500, 360}, 80, 80, true, GRAY, renderer), // box 2
+        Box({900, 420}, 120, 20, true, GRAY, renderer), // box 3
+        Box({0, LEVEL_H - 10}, LEVEL_W, 10, true, GRAY, renderer), // floor
+        Box({0, 0}, 10, LEVEL_H, true, GRAY, renderer), // leftWall
+        Box({LEVEL_W - 10, 0}, 10, LEVEL_H, true, GRAY, renderer) // rightWall
+    };
+
+    Camera::GetInstance().setMaxLookAheadSpeed(player.getMaxSpeed()); // Set player max speed (pixel/second) for look ahead scaling
+    Camera::GetInstance().follow(player.Body);
+
+    // Main loop
+    bool running = true;
+    while (running) {
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_QUIT) {
+                running = false;
+                break;
+            }
+            player.Input(event);
+        }
+
+        Physics::GetInstance().Update(1.0/60.0); // update all rigidbodies, including the boxes
+        player.Update(1.0/60.0);
+        Camera::GetInstance().update(1.0/60.0);
+
+        SDL_SetRenderDrawColor(renderer, BLACK, 0xFF);
+        SDL_RenderClear(renderer);
+
+        player.Draw();
+        for (Box b : boxes)
+            b.Draw();
+
+        // Present renderer
+        SDL_RenderPresent(renderer);
+        SDL_Delay(1000/60); //ms per second / frames per second = ms per frame
+    }
+
+    cleanup(window, renderer);
+
+    return 0;
+}
