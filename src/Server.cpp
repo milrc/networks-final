@@ -1,4 +1,5 @@
 // Heavily referenced from http://2652589.xyz/enet_documentation/
+// A simple echo server for telling all peers about new players
 
 #include <chrono>
 #include <iostream>
@@ -8,7 +9,7 @@
 #include "Packet.hpp"
 
 ENetHost* Server::createServer() {
-    ENetHost* s = enet_host_create(&address, 
+    ENetHost* s = enet_host_create(&address,
         32,   // allow up to 32 clients and/or outgoing connections
         2,    // allow up to 2 channels to be used, 0 and 1
         0,    // assume any amount of incoming bandwidth
@@ -35,39 +36,26 @@ Server::Server() {
     address.port = 41416;
     server = createServer();
 }
-bool Server::Poll(Packet& packet) {
+void Server::Process() {
     ENetEvent event;
-    if (enet_host_service(server, &event, 0) > 0) {
+    while (enet_host_service(server, &event, 0) > 0) {
         switch (event.type) {
-            case ENET_EVENT_TYPE_RECEIVE: {
-                std::string message(reinterpret_cast<char*>(event.packet->data), event.packet->dataLength);
-                packet.DecodeMessage(message);
-                SendToAll(packet);
-
-                //reset watchdog for this peer
-                clientWatchDogs[packet.from] = std::chrono::steady_clock::now();
-                return true; // we received something this poll
+            case ENET_EVENT_TYPE_CONNECT: {
+                // tell everyone about the new peer
+                ENetAddress& a = event.peer->address;
+                Packet p(Packet::PEER_JOIN, event.data, std::to_string(a.host) + ":" + std::to_string(a.port));
+                std::string encoded = p.EncodeMessage();
+                ENetPacket* ePacket = enet_packet_create(encoded.c_str(), encoded.length() + 1, ENET_PACKET_FLAG_RELIABLE);
+                enet_host_broadcast(server, 0, ePacket);
+                break;
             }
-            //forget enet's connect/disconnect so we can tie them to ids.
-            case ENET_EVENT_TYPE_CONNECT:
+            case ENET_EVENT_TYPE_RECEIVE:
+                //forget any message to the server
+                enet_packet_destroy(event.packet);
+                break;
             case ENET_EVENT_TYPE_DISCONNECT:
             case ENET_EVENT_TYPE_NONE:
-                return false;
-        }
-    }
-    return false; // nothing left to read
-}
-void Server::SendToAll(Packet& packet, bool _reliable) {
-    std::string encoded = packet.EncodeMessage();
-    ENetPacket* ePacket = enet_packet_create(encoded.c_str(), encoded.length() + 1, _reliable ? ENET_PACKET_FLAG_RELIABLE : ENET_PACKET_FLAG_UNRELIABLE_FRAGMENT);
-    enet_host_broadcast(server, 0, ePacket);
-}
-void Server::KickAbsentClients() {
-    for (const auto& [id, lastMessage] : clientWatchDogs) {
-        if (lastMessage + std::chrono::seconds(Server::CLIENT_DEAD_TIME) <= std::chrono::steady_clock::now() ) {
-            Packet kick = {Packet::TYPE::PEER_LEFT, id, std::to_string(id)};
-            SendToAll(kick);
-            clientWatchDogs.erase(id);
+                break;
         }
     }
 }

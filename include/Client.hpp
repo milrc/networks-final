@@ -7,17 +7,18 @@
 
 class Client {
     ENetHost* createClient();
-    ENetPeer* createPeer();
+    ENetPeer* connectToServer(unsigned int id);
     bool init();
-    
+
 public:
-    ENetPeer* peer;
+    ENetPeer* server;
     ENetAddress address;
     ENetHost* client;
 
-    Client();
+    Client(unsigned int id);
     bool Connect();
-    bool Poll(Packet& packet);
-    void Send(Packet& packet, bool _reliable = false);
+    bool FetchEvent(ENetEvent& event);
+    ENetPeer* ConnectTo(const ENetAddress& peerAddress, unsigned int id);
+    void Send(ENetPeer* peer, Packet& packet, bool _reliable = false);
     ~Client();
 };

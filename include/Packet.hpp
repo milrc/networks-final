@@ -7,6 +7,9 @@ struct Packet {
     unsigned int from;
     std::string payload;
     
+    Packet();
+    Packet(enum TYPE _type, unsigned int _from, std::string _payload);
+    Packet(std::string message);
     void DecodeMessage(std::string message);
     std::string EncodeMessage();
 };

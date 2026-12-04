@@ -16,3 +16,8 @@ void Packet::DecodeMessage(std::string message) {
 std::string Packet::EncodeMessage() {
     return std::to_string((int)type) + std::format("{:04x}", from) + payload;
 }
+Packet::Packet() {}
+Packet::Packet(enum TYPE _type, unsigned int _from, std::string _payload) : type(_type), from(_from), payload(_payload) {}
+Packet::Packet(std::string message) {
+    DecodeMessage(message);
+}

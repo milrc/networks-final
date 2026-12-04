@@ -100,7 +100,7 @@ int main(int argc, char* args[]) {
         SDL_RenderPresent(renderer);
 
         // Tell peers where we are
-        peer.Send({Packet::TYPE::TRANSFORM_UPDATE, peer.ID, player.Body->Position.ToString()+player.Body->Velocity.ToString()});
+        peer.SendToAll({Packet::TYPE::TRANSFORM_UPDATE, peer.ID, player.Body->Position.ToString()+player.Body->Velocity.ToString()});
 
         // Report network changes
         Packet packet;
