@@ -1,9 +1,11 @@
 // Heavily referenced from http://2652589.xyz/enet_documentation/
 
+#include <chrono>
 #include <iostream>
 #include <string>
 
 #include "Server.hpp"
+#include "Packet.hpp"
 
 ENetHost* Server::createServer() {
     ENetHost* s = enet_host_create(&address, 
@@ -41,6 +43,9 @@ bool Server::Poll(Packet& packet) {
                 std::string message(reinterpret_cast<char*>(event.packet->data), event.packet->dataLength);
                 packet.DecodeMessage(message);
                 SendToAll(packet);
+
+                //reset watchdog for this peer
+                clientWatchDogs[packet.from] = std::chrono::steady_clock::now();
                 return true; // we received something this poll
             }
             //forget enet's connect/disconnect so we can tie them to ids.
@@ -56,6 +61,15 @@ void Server::SendToAll(Packet& packet, bool _reliable) {
     std::string encoded = packet.EncodeMessage();
     ENetPacket* ePacket = enet_packet_create(encoded.c_str(), encoded.length() + 1, _reliable ? ENET_PACKET_FLAG_RELIABLE : ENET_PACKET_FLAG_UNRELIABLE_FRAGMENT);
     enet_host_broadcast(server, 0, ePacket);
+}
+void Server::KickAbsentClients() {
+    for (const auto& [id, lastMessage] : clientWatchDogs) {
+        if (lastMessage + std::chrono::seconds(Server::CLIENT_DEAD_TIME) <= std::chrono::steady_clock::now() ) {
+            Packet kick = {Packet::TYPE::PEER_LEFT, id, std::to_string(id)};
+            SendToAll(kick);
+            clientWatchDogs.erase(id);
+        }
+    }
 }
 Server::~Server() {
     enet_host_destroy(server);

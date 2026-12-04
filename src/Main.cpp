@@ -111,7 +111,7 @@ int main(int argc, char* args[]) {
             switch (packet.type) {
                 case Packet::PEER_JOIN:
                     std::cout << "Peer (" << packet.from << ") joined.\n";
-                    actors.emplace(packet.from, Actor(packet.from, "Player.bmp", renderer));
+                    actors.try_emplace(packet.from, packet.from, "Player.bmp", renderer);
                     break;
                 case Packet::PEER_LEFT:
                     std::cout << "Peer (" << packet.from << ") left.\n";
@@ -122,7 +122,7 @@ int main(int argc, char* args[]) {
                     break;
                 case Packet::TRANSFORM_UPDATE:
                     if (!actors.contains(packet.from))
-                        actors.emplace(packet.from, Actor(packet.from, "Player.bmp", renderer));
+                        actors.try_emplace(packet.from, packet.from, "Player.bmp", renderer);
 
                     actors.at(packet.from).Body->Position = Vector2::FromString(packet.payload.substr(0, 16));
                     actors.at(packet.from).Body->Velocity = Vector2::FromString(packet.payload.substr(17, 16));

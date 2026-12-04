@@ -10,7 +10,11 @@ Physics& Physics::GetInstance() {
 }
 
 void Physics::AddRigidBody(RigidBody* object) {
-    Objects.push_back(object);
+    Objects.emplace(object);
+}
+
+void Physics::RemoveRigidBody(RigidBody* object) {
+    Objects.erase(object);
 }
 
 void Physics::Update(float delta) {

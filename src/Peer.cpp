@@ -10,7 +10,7 @@
 #include "Peer.hpp"
 
 unsigned int Peer::generateID() {
-    //seed the rng with current time;
+    //seed the rng with current time
     struct timeval start;
     gettimeofday(&start, NULL);
     srand((unsigned int)start.tv_usec);
@@ -57,8 +57,10 @@ void Peer::Process() {
             client = nullptr;
             //Create server
             server = new Server();
-            State = HOSTING_SERVER;;
+            State = HOSTING_SERVER;
         }
+    } else if (State == HOSTING_SERVER) {
+        server->KickAbsentClients();
     }
 }
 void Peer::Send(Packet p) {

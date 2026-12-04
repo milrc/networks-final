@@ -16,4 +16,5 @@ public:
 public:
     Actor(unsigned long long id, std::string filename, SDL_Renderer* renderer);
     void Draw();
+    ~Actor();
 };

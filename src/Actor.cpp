@@ -19,3 +19,7 @@ void Actor::Draw() {
     Character.Move(camera.worldToScreenX(Body->Position.x), camera.worldToScreenY(Body->Position.y));
     Character.Draw();
 }
+
+Actor::~Actor() {
+    delete Body;
+}

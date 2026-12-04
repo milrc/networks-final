@@ -29,4 +29,5 @@ public:
     Vector2 Center() const;
     Vector2 Center(Vector2 position) const;
     SDL_Rect GetRect() const;
+    ~RigidBody();
 };

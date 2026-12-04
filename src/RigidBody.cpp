@@ -147,3 +147,6 @@ Vector2 RigidBody::Center(Vector2 position) const {
 SDL_Rect RigidBody::GetRect() const {
     return {(int)Position.x, (int)Position.y, (int)Width, (int)Height};
 }
+RigidBody::~RigidBody() {
+    Physics::GetInstance().RemoveRigidBody(this);
+}

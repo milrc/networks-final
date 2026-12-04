@@ -1,5 +1,5 @@
 #pragma once
-#include <vector>
+#include <unordered_set>
 #include "RigidBody.hpp"
 
 //Engine singleton
@@ -17,10 +17,10 @@ public:
 
     static Physics& GetInstance();
 
-    std::vector<RigidBody*> Objects;
-    std::vector<RigidBody*> MetalObjects;
+    std::unordered_set<RigidBody*> Objects;
     long int frame = 0;
 
     void AddRigidBody(RigidBody* object);
+    void RemoveRigidBody(RigidBody* object);
     void Update(float delta);
 };
