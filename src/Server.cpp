@@ -52,9 +52,9 @@ bool Server::Poll(Packet& packet) {
     }
     return false; // nothing left to read
 }
-void Server::SendToAll(Packet& packet) {
+void Server::SendToAll(Packet& packet, bool _reliable) {
     std::string encoded = packet.EncodeMessage();
-    ENetPacket* ePacket = enet_packet_create(encoded.c_str(), encoded.length() + 1, ENET_PACKET_FLAG_RELIABLE);
+    ENetPacket* ePacket = enet_packet_create(encoded.c_str(), encoded.length() + 1, _reliable ? ENET_PACKET_FLAG_RELIABLE : ENET_PACKET_FLAG_UNRELIABLE_FRAGMENT);
     enet_host_broadcast(server, 0, ePacket);
 }
 Server::~Server() {

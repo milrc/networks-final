@@ -26,7 +26,7 @@ ENetPeer* Client::createPeer() {
     return p;
 }
 
-bool Client::initENet() {
+bool Client::init() {
     if (enet_initialize() != 0) {
         std::cerr << "Failed to initialize ENet.\n";
         return false;
@@ -34,22 +34,19 @@ bool Client::initENet() {
     return true;
 }
 
-Client::Client() {}
-bool Client::Init() {
-    initENet();
+Client::Client() {
+    init();
     enet_address_set_host(&address, "127.0.0.1");
     address.port = 41416;
 
     client = createClient();
     peer = createPeer();
-
+}
+bool Client::Connect() {
     ENetEvent event;
-    if (enet_host_service(client, &event, 500) > 0 && event.type == ENET_EVENT_TYPE_CONNECT) {
-        std::cout << "Connection to 127.0.0.1:41416 succeeded.\n";
+    if (enet_host_service(client, &event, 0) > 0 && event.type == ENET_EVENT_TYPE_CONNECT) {
         return true;
     }
-    enet_peer_reset(peer);
-    std::cout << "Connection to 127.0.0.1:41416 failed.\n";
     return false;
 }
 bool Client::Poll(Packet& packet) {
@@ -70,13 +67,14 @@ bool Client::Poll(Packet& packet) {
     }
     return false; // nothing left to read
 }
-void Client::Send(Packet& packet) {
+void Client::Send(Packet& packet, bool _reliable ) {
     std::string encoded = packet.EncodeMessage();
-    ENetPacket* ePacket = enet_packet_create(encoded.c_str(), encoded.length() + 1, ENET_PACKET_FLAG_RELIABLE);
+    ENetPacket* ePacket = enet_packet_create(encoded.c_str(), encoded.length() + 1, _reliable ? ENET_PACKET_FLAG_RELIABLE : ENET_PACKET_FLAG_UNRELIABLE_FRAGMENT);
     enet_peer_send(peer, 0, ePacket);
 }
 Client::~Client() {
     enet_peer_disconnect(peer, 0);
     enet_host_flush(client);
+    enet_host_destroy(client);
     enet_deinitialize();
 }

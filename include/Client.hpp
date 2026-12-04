@@ -6,19 +6,18 @@
 #include "Packet.hpp"
 
 class Client {
-    ENetPeer* peer; //server
-
-    ENetAddress address;
-    ENetHost* client;
-    
     ENetHost* createClient();
     ENetPeer* createPeer();
-    bool initENet();
-
+    bool init();
+    
 public:
+    ENetPeer* peer;
+    ENetAddress address;
+    ENetHost* client;
+
     Client();
-    bool Init();
+    bool Connect();
     bool Poll(Packet& packet);
-    void Send(Packet& packet);
+    void Send(Packet& packet, bool _reliable = false);
     ~Client();
 };

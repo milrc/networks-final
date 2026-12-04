@@ -80,6 +80,8 @@ int main(int argc, char* args[]) {
             player.Input(event);
         }
 
+        peer.Process();
+
         Physics::GetInstance().Update(1.0/60.0); // update all rigidbodies, including the boxes
         player.Update(1.0/60.0);
         Camera::GetInstance().update(1.0/60.0);

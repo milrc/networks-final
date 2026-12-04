@@ -15,6 +15,6 @@ class Server {
 public:
     Server();
     bool Poll(Packet& packet);
-    void SendToAll(Packet& packet);
+    void SendToAll(Packet& packet, bool _reliable = false);
     ~Server();
 };
