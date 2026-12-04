@@ -1,6 +1,7 @@
 #pragma once
 #include <iostream>
 #include <cmath>
+#include <string>
 
 struct Vector2 {
     float x;
@@ -24,6 +25,8 @@ struct Vector2 {
     Vector2 DirectionTo(Vector2 target) const;
     Vector2& MoveTowards(Vector2 target, float delta);
     bool Equals(Vector2 other);
+    std::string ToString();
+    static Vector2 FromString(std::string);
 
     //Operator overrides
     Vector2 operator*(const Vector2& other) const;

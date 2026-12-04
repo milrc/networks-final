@@ -1,11 +1,19 @@
 #include <iostream>
 #include <SDL2/SDL.h>
+#include <string>
+#include <vector>
+#include <unordered_map>
+
+#include "Actor.hpp"
+#include "Math.hpp"
+#include "Packet.hpp"
 #include "Player.hpp"
 #include "Camera.hpp"
 #include "RigidBody.hpp"
 #include "Physics.hpp"
 #include "Global.h"
 #include "Box.hpp"
+#include "Peer.hpp"
 
 using namespace std;
 
@@ -44,8 +52,11 @@ int main(int argc, char* args[]) {
     if (init(window, renderer) != 0)
         return -1;
 
+    Peer peer;
+
     SDL_Event event;
     Player player = Player("Player.bmp", renderer);
+    std::unordered_map<unsigned int, Actor> actors;
     std::vector<Box> boxes = {
         Box({200, 390}, 80, 40, true, GRAY, renderer),  // box 1
         Box({500, 360}, 80, 80, true, GRAY, renderer), // box 2
@@ -78,11 +89,45 @@ int main(int argc, char* args[]) {
         SDL_RenderClear(renderer);
 
         player.Draw();
-        for (Box b : boxes)
+        for (Box& b : boxes)
             b.Draw();
+        for (auto& pair : actors)
+            pair.second.Draw();
 
         // Present renderer
         SDL_RenderPresent(renderer);
+
+        // Tell peers where we are
+        peer.Send({Packet::TYPE::TRANSFORM_UPDATE, peer.ID, player.Body->Position.ToString()+player.Body->Velocity.ToString()});
+
+        // Report network changes
+        Packet packet;
+        while (peer.Poll(packet)) {
+            if (packet.from == peer.ID) {
+                continue; //if this is our message: skip it
+            }
+            switch (packet.type) {
+                case Packet::PEER_JOIN:
+                    std::cout << "Peer (" << packet.from << ") joined.\n";
+                    actors.emplace(packet.from, Actor(packet.from, "Player.bmp", renderer));
+                    break;
+                case Packet::PEER_LEFT:
+                    std::cout << "Peer (" << packet.from << ") left.\n";
+                    actors.erase(packet.from);
+                    break;
+                case Packet::MESSAGE:
+                    std::cout << packet.from << ": " << packet.payload << '\n';
+                    break;
+                case Packet::TRANSFORM_UPDATE:
+                    if (!actors.contains(packet.from))
+                        actors.emplace(packet.from, Actor(packet.from, "Player.bmp", renderer));
+
+                    actors.at(packet.from).Body->Position = Vector2::FromString(packet.payload.substr(0, 16));
+                    actors.at(packet.from).Body->Velocity = Vector2::FromString(packet.payload.substr(17, 16));
+                    break;
+            }
+        }
+
         SDL_Delay(1000/60); //ms per second / frames per second = ms per frame
     }
 

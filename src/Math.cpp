@@ -1,6 +1,8 @@
 #include <iostream>
 #include <cmath>
 #include "Math.hpp"
+#include <string>
+#include <format>
 
 Vector2::Vector2(float _x, float _y) {
     x = _x;
@@ -64,6 +66,17 @@ Vector2& Vector2::MoveTowards(Vector2 target, float delta) {
 }
 bool Vector2::Equals(Vector2 other) {
     return x == other.x && y == other.y;
+}
+std::string Vector2::ToString() {
+    std::string _x = std::format("{:8.2f}", x);
+    std::string _y = std::format("{:8.2f}", y);
+    return _x + _y;    
+}
+Vector2 Vector2::FromString(std::string str) {
+    Vector2 v;
+    v.x = std::stof(str.substr(0, 8));
+    v.y = std::stof(str.substr(9, 8));
+    return v;
 }
 
 //Operator overrides

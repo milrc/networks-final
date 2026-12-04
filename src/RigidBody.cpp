@@ -96,7 +96,8 @@ void RigidBody::ReactToCollision(RigidBody& other, Vector2 point, Vector2 normal
 
 void RigidBody::Update(float delta) {
     //Apply gravity
-    Velocity.y += 980.0f * delta; 
+    if (AffectedByGravity)
+        Velocity.y += 980.0f * delta; 
 
     //Track previous position
     Vector2 oldPosition = Position;

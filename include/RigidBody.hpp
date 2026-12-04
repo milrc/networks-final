@@ -10,6 +10,7 @@ private:
 public:
     float Height;
     float Width;
+    bool AffectedByGravity = true;
     Vector2 Position = {0, 0};
     Vector2 Velocity = {0, 0};
     bool Grounded = false;

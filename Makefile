@@ -11,8 +11,8 @@ ifeq ($(OS),Windows_NT)
 
     BUILD = build/windows
     TARGET = $(BUILD)/$(PROJ).exe
-    SDL_FLAGS = -I$(PREFIX)/include/SDL2 -Dmain=SDL_main
-    LIBS = -L$(PREFIX)/lib -lmingw32 -lSDL2main -lSDL2 -static-libgcc -static-libstdc++
+    SDL_FLAGS = -I$(PREFIX)/include/SDL2 -Dmain=SDL_main -I$(INC_DIR)/enet/include
+    LIBS = -L$(PREFIX)/lib -lmingw32 -lSDL2main -lSDL2 $(INC_DIR)/enet/enet64.lib -lws2_32 -lwinmm -static-libgcc -static-libstdc++
     DLLS = $(BUILD)/SDL2.dll $(BUILD)/libwinpthread-1.dll
 else
     BUILD = build/linux
@@ -25,7 +25,7 @@ endif
 rwildcard = $(foreach d,$(wildcard $(1:=/*)),$(call rwildcard,$d,$2) $(filter $(subst *,%,$2),$d))
 SRCS = $(call rwildcard,$(SRC_DIR),*.cpp)
 OBJS = $(SRCS:$(SRC_DIR)/%.cpp=$(BUILD)/%.o)
-FLAGS = -I$(INC_DIR) $(SDL_FLAGS) -g -MMD -MP
+FLAGS = -I$(INC_DIR) $(SDL_FLAGS) -g -MMD -MP -std=c++20
 
 .PHONY: run build clean
 

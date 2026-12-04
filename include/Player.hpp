@@ -11,22 +11,19 @@ class Player {
 public:
     bool MoveLeft = false;
     bool MoveRight = false;
-    bool MetalPush = false;
-    bool MetalPull = false;
     Buffer Grounded = Buffer(7);
     Buffer Jumping = Buffer(7);
     RigidBody* Body = nullptr;
     Sprite Character;
 
+    constexpr static const float MAX_SPEED = 400.0;
+    constexpr static const float ACCELERATION = 1200.0;
+    constexpr static const float JUMP_FORCE = 300.0;
+    constexpr static const float PUSH_FORCE = 80000.0;
+    
 private:
-    const float MAX_SPEED = 400.0;
-    const float ACCELERATION = 1200.0;
-    const float JUMP_FORCE = 300.0;
-    const float PUSH_FORCE = 80000.0;
-
     Vector2 MovementDirection();
     void Move(float delta);
-    void MetalPushOrPull(float delta);
     void Jump();
 
 public:

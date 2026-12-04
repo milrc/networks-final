@@ -1,3 +1,5 @@
 -Iinclude
 -I/usr/include/SDL2
 -D_REENTRANT
+-Iinclude/enet/include
+-std=c++20

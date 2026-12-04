@@ -29,10 +29,6 @@ void Player::Input(SDL_Event event) {
             MoveLeft = true;
         else if (key == SDLK_d || key == SDLK_RIGHT)
             MoveRight = true;
-        else if (key == SDLK_LSHIFT || key == SDLK_j)
-            MetalPush = true;
-        else if (key == SDLK_LCTRL || key == SDLK_k)
-            MetalPull = true;
         else if (key == SDLK_w || key == SDLK_UP || key == SDLK_SPACE)
             Jumping.Set(true);
     } else if (event.type == SDL_KEYUP) {
@@ -40,10 +36,6 @@ void Player::Input(SDL_Event event) {
             MoveLeft = false;
         else if (key == SDLK_d || key == SDLK_RIGHT)
             MoveRight = false;
-        else if (key == SDLK_LSHIFT || key == SDLK_j)
-            MetalPush = false;
-        else if (key == SDLK_LCTRL || key == SDLK_k)
-            MetalPull = false;
     }
 }
 
