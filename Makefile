@@ -37,6 +37,9 @@ build: $(TARGET) $(DLLS)
 $(TARGET): $(OBJS)
 	g++ $^ -o $@ $(LIBS)
 
+$(DLLS): ./SDL2.dll ./libwinpthread-1.dll
+	cp $^ $(BUILD)
+
 $(BUILD)/%.o: $(SRC_DIR)/%.cpp
 	@mkdir -p $(@D)
 	g++ $(FLAGS) -c $< -o $@

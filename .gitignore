@@ -1,3 +1,7 @@
 *.exe
 *.o
 build/
+.vscode/
+.vscode/*
+.clangd
+compile_flags.txt
