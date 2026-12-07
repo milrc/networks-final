@@ -27,7 +27,7 @@ public:
 
     void Process();
     bool Poll(Packet& packet);
-    void Send(unsigned int id, Packet p);
-    void SendToAll(Packet p);
+    void Send(unsigned int id, Packet p, bool reliable = false);
+    void SendToAll(Packet p, bool reliable = false);
     ~Peer();
 };

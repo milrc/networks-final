@@ -39,10 +39,10 @@ void Player::Input(SDL_Event event) {
             //exit text input
             AcceptingTextInput = false;
             if (textInput->GetText().length() > 1) {
-                std::string message = textInput->GetText().substr(1);
+                std::string message = textInput->GetText().substr(1); //strip 1
                 Chat->Add(message);
                 std::cout << peer->ID << ": " << message << '\n';
-                peer->SendToAll(Packet({Packet::TYPE::MESSAGE, peer->ID, message}));
+                peer->SendToAll(Packet({Packet::TYPE::MESSAGE, peer->ID, message}), true);
             }
             textInput->ClearText();
         } else {

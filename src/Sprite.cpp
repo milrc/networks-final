@@ -18,7 +18,6 @@ Sprite::Sprite(SDL_Renderer* _renderer, std::string name) {
 
 void Sprite::Draw() {
     Point position = Point(dst.x, dst.y);
-    position = position.SnapToInterval(GRID_SIZE);
     dst.x = position.x;
     dst.y = position.y;
     SDL_RenderCopy(renderer, texture, &src, &dst);

@@ -123,14 +123,14 @@ void Peer::createNewPeer(Packet& p) {
     if (newPeer != nullptr)
         pendingPeers[newPeer] = p.from;
 }
-void Peer::Send(unsigned int id, Packet p) {
+void Peer::Send(unsigned int id, Packet p, bool reliable) {
     auto it = knownPeers.find(id);
     if (it != knownPeers.end())
-        client->Send(it->second, p);
+        client->Send(it->second, p, reliable);
 }
-void Peer::SendToAll(Packet p) {
+void Peer::SendToAll(Packet p, bool reliable) {
     for (auto [id, peer] : knownPeers) {
-        client->Send(peer, p);
+        client->Send(peer, p, reliable);
     }
 }
 Peer::~Peer() {

@@ -84,20 +84,18 @@ int main(int argc, char* args[]) {
 
         peer.Process();
 
-        Physics::GetInstance().Update(1.0/60.0); // update all rigidbodies, including the boxes
+        Physics::GetInstance().Update(1.0/60.0);
         player.Update(1.0/60.0);
         Camera::GetInstance().Update(1.0/60.0);
-        // Camera::GetInstance().SnapToInterval(GRID_SIZE);
 
         SDL_SetRenderDrawColor(renderer, BLACK, 0xFF);
         SDL_RenderClear(renderer);
 
         for (Box& b : boxes)
             b.Draw();
-        player.Draw();
-        for (auto& pair : actors) {
+        for (auto& pair : actors)
             pair.second.Draw();
-        }
+        player.Draw();
 
         // Present renderer
         SDL_RenderPresent(renderer);
