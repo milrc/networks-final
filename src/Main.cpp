@@ -1,5 +1,6 @@
 #include <iostream>
 #include <SDL2/SDL.h>
+#include <SDL2/SDL_ttf.h>
 #include <string>
 #include <vector>
 #include <unordered_map>
@@ -36,6 +37,8 @@ int init(SDL_Window* &window, SDL_Renderer* &renderer) {
 
     SDL_RenderSetLogicalSize(renderer, SCREEN_W, SCREEN_H);
 
+    if (TTF_Init() < 0) return error("SDL_ttf could not initialize!");
+
     return 0;
 }
 
@@ -55,7 +58,7 @@ int main(int argc, char* args[]) {
     Peer peer;
 
     SDL_Event event;
-    Player player = Player("Player.bmp", renderer);
+    Player player = Player("Player.bmp", renderer, &peer);
     std::unordered_map<unsigned int, Actor> actors;
     std::vector<Box> boxes = {
         Box({200, 390}, 80, 40, true, GRAY, renderer),  // box 1
@@ -89,11 +92,12 @@ int main(int argc, char* args[]) {
         SDL_SetRenderDrawColor(renderer, BLACK, 0xFF);
         SDL_RenderClear(renderer);
 
-        player.Draw();
         for (Box& b : boxes)
             b.Draw();
-        for (auto& pair : actors)
+        player.Draw();
+        for (auto& pair : actors) {
             pair.second.Draw();
+        }
 
         // Present renderer
         SDL_RenderPresent(renderer);
@@ -118,6 +122,7 @@ int main(int argc, char* args[]) {
                     break;
                 case Packet::MESSAGE:
                     std::cout << packet.from << ": " << packet.payload << '\n';
+                    actors.at(packet.from).Chat->Add(packet.payload);
                     break;
                 case Packet::TRANSFORM_UPDATE:
                     if (!actors.contains(packet.from)) // received update before we received a join

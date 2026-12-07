@@ -1,3 +1,4 @@
+#include "ChatLog.hpp"
 #include "Math.hpp"
 #include "Physics.hpp"
 #include "RigidBody.hpp"
@@ -12,14 +13,20 @@ Actor::Actor(unsigned long long id, std::string filename, SDL_Renderer* renderer
     ID = id;
     Body = new RigidBody({0, 400}, Character.Size().x, Character.Size().y, false);
     Body->AffectedByGravity = false;
+    Chat = new ChatLog(renderer);
 }
 
 void Actor::Draw() {
-    Camera& camera = Camera::GetInstance();
-    Character.Move(camera.WorldToScreenPoint(Body->Position));
+    Point cameraSpacePosition = Camera::GetInstance().WorldToScreenPoint(Body->Position);
+    Character.Move(cameraSpacePosition);
     Character.Draw();
+
+    Chat->Position = cameraSpacePosition + Point(0, -25) + Point(Body->Width/2, Body->Height/2);
+    Chat->Update();
+    Chat->Draw();
 }
 
 Actor::~Actor() {
     delete Body;
+    delete Chat;
 }

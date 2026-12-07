@@ -55,9 +55,33 @@ struct Point {
     int x;
     int y;
     Point(int _x, int _y);
+    Point(const Point&);
     Point(Vector2 vector);
+    Point();
 
     Point SnapToInterval(int intervalLength);
+    Point DirectionTo(Point target) const;
+    bool Equals(Point other);
+    std::string ToString();
+
+    //Operator overrides
+    Point operator*(const Point& other) const;
+    Point operator*(const int& other) const;
+    Point operator/(const Point& other) const;
+    Point operator/(const int& other) const;
+    Point operator+(const Point& other) const;
+    Point operator-(const Point& other) const;
+    Point operator-() const;
+    Point& operator*=(const Point& other);
+    Point& operator*=(const int& other);
+    Point& operator/=(const Point& other);
+    Point& operator/=(const int& other);
+    Point& operator+=(const Point& other);
+    Point& operator-=(const Point& other);
+    bool operator==(const Point& other);
+    bool operator!=(const Point& other);
+
+    friend std::ostream& operator<<(std::ostream& os, const Point& point);
 };
 
 float MoveTowards(float from, float to, float delta);
