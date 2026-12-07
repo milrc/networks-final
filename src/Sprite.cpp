@@ -16,6 +16,11 @@ Sprite::Sprite(SDL_Renderer* _renderer, std::string name) {
     dst.h=src.h;
 }
 
+Vector2 Sprite::GetPosition() {
+    Vector2 pos = Vector2(dst.x, dst.y);
+    return pos;
+}
+
 void Sprite::Draw() {
     Point position = Point(dst.x, dst.y);
     position = position.SnapToInterval(GRID_SIZE);

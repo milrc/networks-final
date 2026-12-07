@@ -16,7 +16,7 @@ struct Vector2 {
     float Dot(Vector2 Other);
     float AngleTo(Vector2 Other);
     Vector2 Project(Vector2 On);
-    Vector2 Lerp(Vector2 From, Vector2 To, float T) const;
+    static Vector2 Lerp(Vector2 From, Vector2 To, float T){return From + (To - From) * T;};
     Vector2& Lerp(Vector2 To, float T);
     float Magnitude();
     float Length();

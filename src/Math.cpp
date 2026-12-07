@@ -32,9 +32,7 @@ Vector2 Vector2::Project(Vector2 On) {
     float scale = dot / (On.Magnitude() * On.Magnitude());
     return On * scale;
 }
-Vector2 Vector2::Lerp(Vector2 From, Vector2 To, float T) const {
-    return From + (To - From) * T;
-}
+
 Vector2& Vector2::Lerp(Vector2 To, float T) {
     *this = Lerp(*this, To, T);
     return *this;
