@@ -24,9 +24,9 @@ void Sprite::Draw() {
     SDL_RenderCopy(renderer, texture, &src, &dst);
 }
 
-void Sprite::Move(int x, int y) {
-    dst.x = x;
-    dst.y = y;
+void Sprite::Move(Point position) {
+    dst.x = position.x;
+    dst.y = position.y;
 }
 
 Vector2 Sprite::Size() {

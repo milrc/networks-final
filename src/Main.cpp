@@ -66,8 +66,7 @@ int main(int argc, char* args[]) {
         Box({LEVEL_W - 10, 0}, 10, LEVEL_H, true, GRAY, renderer) // rightWall
     };
 
-    Camera::GetInstance().setMaxLookAheadSpeed(player.getMaxSpeed()); // Set player max speed (pixel/second) for look ahead scaling
-    Camera::GetInstance().follow(player.Body);
+    Camera::GetInstance().Follow(player.Body);
 
     // Main loop
     bool running = true;
@@ -84,8 +83,8 @@ int main(int argc, char* args[]) {
 
         Physics::GetInstance().Update(1.0/60.0); // update all rigidbodies, including the boxes
         player.Update(1.0/60.0);
-        Camera::GetInstance().update(1.0/60.0);
-        Camera::GetInstance().SnapToInterval(GRID_SIZE);
+        Camera::GetInstance().Update(1.0/60.0);
+        // Camera::GetInstance().SnapToInterval(GRID_SIZE);
 
         SDL_SetRenderDrawColor(renderer, BLACK, 0xFF);
         SDL_RenderClear(renderer);
@@ -121,7 +120,7 @@ int main(int argc, char* args[]) {
                     std::cout << packet.from << ": " << packet.payload << '\n';
                     break;
                 case Packet::TRANSFORM_UPDATE:
-                    if (!actors.contains(packet.from))
+                    if (!actors.contains(packet.from)) // received update before we received a join
                         actors.try_emplace(packet.from, packet.from, "Player.bmp", renderer);
 
                     actors.at(packet.from).Body->Position = Vector2::FromString(packet.payload.substr(0, 16));

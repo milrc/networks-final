@@ -13,6 +13,6 @@ protected:
 public:
     Sprite(SDL_Renderer* _renderer, std::string name);
     void Draw();
-    void Move(int x, int y);
+    void Move(Point position);
     Vector2 Size();
 };

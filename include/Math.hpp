@@ -3,6 +3,8 @@
 #include <cmath>
 #include <string>
 
+struct Point;
+
 struct Vector2 {
     float x;
     float y;
@@ -10,6 +12,7 @@ struct Vector2 {
     //constructors
     Vector2(float _x, float _y);
     Vector2(const Vector2&);
+    Vector2(Point point);
     Vector2();
 
     //Helper Functions

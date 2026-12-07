@@ -16,7 +16,7 @@ Actor::Actor(unsigned long long id, std::string filename, SDL_Renderer* renderer
 
 void Actor::Draw() {
     Camera& camera = Camera::GetInstance();
-    Character.Move(camera.worldToScreenX(Body->Position.x), camera.worldToScreenY(Body->Position.y));
+    Character.Move(camera.WorldToScreenPoint(Body->Position));
     Character.Draw();
 }
 

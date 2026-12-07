@@ -12,6 +12,10 @@ Vector2::Vector2(const Vector2& other) {
     x = other.x;
     y = other.y;
 }
+Vector2::Vector2(Point point) {
+    x = point.x;
+    y = point.y;
+}
 Vector2::Vector2() {
     x = 0;
     y = 0;
