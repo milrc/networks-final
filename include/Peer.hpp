@@ -11,7 +11,8 @@
 
 class Peer{
     std::chrono::time_point<std::chrono::steady_clock> connectionGiveUpTime;
-    std::unordered_map<unsigned int, ENetPeer*> knownPeers;
+    std::unordered_map<unsigned int, ENetPeer*> IDToPeer;
+    std::unordered_map<ENetPeer*, unsigned int> PeerToID;
     std::unordered_map<ENetPeer*, unsigned int> pendingPeers;
     std::queue<Packet> unresolvedPackets;
     Client* client = nullptr;
@@ -25,6 +26,17 @@ public:
     unsigned int ID;
     Peer();
 
+    // Delete copy constructor and assignment operator to prevent duplication
+    Peer(const Peer&) = delete;
+    Peer& operator=(const Peer&) = delete;
+    
+    // Delete move constructor and move assignment operator
+    Peer(Peer&&) = delete;
+    Peer& operator=(Peer&&) = delete;
+
+    static Peer& GetInstance();
+
+    void Init();
     void Process();
     bool Poll(Packet& packet);
     void Send(unsigned int id, Packet p, bool reliable = false);

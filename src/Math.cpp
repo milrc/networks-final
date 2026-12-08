@@ -16,6 +16,7 @@ Vector2::Vector2(Point point) {
     x = point.x;
     y = point.y;
 }
+Vector2::Vector2(std::string string) : Vector2(FromString(string)) { }
 Vector2::Vector2() {
     x = 0;
     y = 0;

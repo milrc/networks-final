@@ -55,10 +55,10 @@ int main(int argc, char* args[]) {
     if (init(window, renderer) != 0)
         return -1;
 
-    Peer peer;
+    Peer::GetInstance().Init();
 
     SDL_Event event;
-    Player player = Player("Player.bmp", renderer, &peer);
+    Player player = Player(renderer);
     std::unordered_map<unsigned int, Actor> actors;
     std::vector<Box> boxes = {
         Box({200, 390}, 80, 40, true, GRAY, renderer),  // box 1
@@ -82,11 +82,13 @@ int main(int argc, char* args[]) {
             player.Input(event);
         }
 
-        peer.Process();
+        Peer::GetInstance().Process();
 
         Physics::GetInstance().Update(1.0/60.0);
         player.Update(1.0/60.0);
         Camera::GetInstance().Update(1.0/60.0);
+        for (auto& pair : actors)
+            pair.second.Update(1.0/60.0);
 
         SDL_SetRenderDrawColor(renderer, BLACK, 0xFF);
         SDL_RenderClear(renderer);
@@ -101,34 +103,43 @@ int main(int argc, char* args[]) {
         SDL_RenderPresent(renderer);
 
         // Tell peers where we are
-        peer.SendToAll({Packet::TYPE::TRANSFORM_UPDATE, peer.ID, player.Body->Position.ToString()+player.Body->Velocity.ToString()});
+        Peer::GetInstance().SendToAll({Packet::TYPE::TRANSFORM_UPDATE, Peer::GetInstance().ID, player.Body->ToString()});
 
         // Report network changes
         Packet packet;
-        while (peer.Poll(packet)) {
-            if (packet.from == peer.ID) {
+        while (Peer::GetInstance().Poll(packet)) {
+            if (packet.from == Peer::GetInstance().ID) {
                 continue; //if this is our message: skip it
             }
-            switch (packet.type) {
-                case Packet::PEER_JOIN:
-                    std::cout << "Peer (" << packet.from << ") joined.\n";
-                    actors.try_emplace(packet.from, packet.from, "Player.bmp", renderer);
-                    break;
-                case Packet::PEER_LEFT:
-                    std::cout << "Peer (" << packet.from << ") left.\n";
-                    actors.erase(packet.from);
-                    break;
-                case Packet::MESSAGE:
-                    std::cout << packet.from << ": " << packet.payload << '\n';
-                    actors.at(packet.from).Chat->Add(packet.payload);
-                    break;
-                case Packet::TRANSFORM_UPDATE:
-                    if (!actors.contains(packet.from)) // received update before we received a join
-                        actors.try_emplace(packet.from, packet.from, "Player.bmp", renderer);
-
-                    actors.at(packet.from).Body->Position = Vector2::FromString(packet.payload.substr(0, 16));
-                    actors.at(packet.from).Body->Velocity = Vector2::FromString(packet.payload.substr(17, 16));
-                    break;
+            if (packet.type == Packet::PEER_JOIN) {
+                std::cout << "Peer (" << packet.about << ") joined.\n";
+                actors.try_emplace(packet.about, packet.about, renderer);
+            } else if (packet.type == Packet::PEER_LEFT) {
+                std::cout << "Peer (" << packet.about << ") left.\n";
+                actors.erase(packet.about);
+            } else {
+                if (packet.about == Peer::GetInstance().ID) { //about us
+                    if (packet.type == Packet::FORCE_APPLIED) {
+                        player.Body->AddForce(Vector2(packet.payload));
+                    } else if (packet.type == Packet::GIFT_ACCEPT) {
+                        std::cout << packet.from << ": " << packet.about << " accepted my gift.\n";
+                        player.UpdateGiftSprite(false);
+                        Peer::GetInstance().SendToAll(Packet(Packet::STATUS_CHANGE, Peer::GetInstance().ID, "0"), true);
+                    } 
+                } else if (actors.contains(packet.about)) {// received update about someone we know
+                    switch(packet.type) {
+                        case Packet::MESSAGE:
+                        std::cout << packet.about << ": " << packet.payload << '\n';
+                        actors.at(packet.about).Chat->Add(packet.payload);
+                        break;
+                        case Packet::TRANSFORM_UPDATE:
+                        actors.at(packet.about).ParseTransform(packet.payload);
+                        break;
+                        case Packet::STATUS_CHANGE:
+                        actors.at(packet.about).ParseStatus(packet.payload);
+                        break;
+                    }
+                }
             }
         }
 

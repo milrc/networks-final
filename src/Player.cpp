@@ -1,18 +1,22 @@
+#include "Player.hpp"
+
+#include <SDL2/SDL.h>
+#include <string>
+
 #include "ChatLog.hpp"
 #include "Math.hpp"
-#include "Physics.hpp"
+#include "Packet.hpp"
 #include "RigidBody.hpp"
-#include "Player.hpp"
 #include "Camera.hpp"
 #include "SDL_keycode.h"
 #include "Sprite.hpp"
 #include "TextInput.hpp"
 #include "Peer.hpp"
-#include <SDL2/SDL.h>
-#include <string>
+#include "Node.hpp"
 
-Player::Player(std::string filename, SDL_Renderer* renderer, Peer* _peer) : Character(renderer, filename), peer(_peer) {
+Player::Player(SDL_Renderer* renderer) : Character(renderer, idleTexture) {
     Body = new RigidBody({0, 400}, Character.Size().x, Character.Size().y, false);
+    Body->Parent = this;
     textInput = new TextInput(renderer);
     Chat = new ChatLog(renderer);
 }
@@ -39,10 +43,10 @@ void Player::Input(SDL_Event event) {
             //exit text input
             AcceptingTextInput = false;
             if (textInput->GetText().length() > 1) {
-                std::string message = textInput->GetText().substr(1); //strip 1
+                std::string message = textInput->GetText().substr(1); //strip carat
                 Chat->Add(message);
-                std::cout << peer->ID << ": " << message << '\n';
-                peer->SendToAll(Packet({Packet::TYPE::MESSAGE, peer->ID, message}), true);
+                std::cout << Peer::GetInstance().ID << ": " << message << '\n';
+                Peer::GetInstance().SendToAll(Packet({Packet::TYPE::MESSAGE, Peer::GetInstance().ID, message}), true);
             }
             textInput->ClearText();
         } else {
@@ -58,7 +62,13 @@ void Player::Input(SDL_Event event) {
                 MoveUp = true;
             else if (key == SDLK_s || key == SDLK_DOWN)
                 MoveDown = true;
-            else if (key == SDLK_RETURN) {//enter
+            else if (key == SDLK_e || key == SDLK_g) {
+                if (!Gifting) {
+                    // if didn't used to be gifting: send update
+                    UpdateGiftSprite(true);
+                    Peer::GetInstance().SendToAll(Packet(Packet::STATUS_CHANGE, Peer::GetInstance().ID, "1"), true);
+                } 
+            } else if (key == SDLK_RETURN) {//enter
                 //capture text input
                 textInput->SetText(">");
                 AcceptingTextInput = true;
@@ -73,6 +83,12 @@ void Player::Input(SDL_Event event) {
                 MoveUp = false;
             else if (key == SDLK_s || key == SDLK_DOWN)
                 MoveDown = false;
+            else if (key == SDLK_e || key == SDLK_g) {
+                if (Gifting) { // if used to be gifting: send update
+                    UpdateGiftSprite(false);
+                    Peer::GetInstance().SendToAll(Packet(Packet::STATUS_CHANGE, Peer::GetInstance().ID, "0"), true);
+                }
+            }
         }
     }
 }
@@ -98,6 +114,15 @@ void Player::Draw() {
     Chat->Position = cameraSpacePosition + Point(0, -25) + Point(Body->Width/2, Body->Height/2);
     Chat->Update();
     Chat->Draw();
+}
+
+void Player::UpdateGiftSprite(bool gifting) {
+    Gifting = gifting;
+    if (Gifting) {
+        Character.SetTexture(giftingTexture);
+    } else {
+        Character.SetTexture(idleTexture);
+    }
 }
 
 Player::~Player() {
