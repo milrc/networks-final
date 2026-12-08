@@ -31,6 +31,7 @@ struct Vector2 {
     bool Equals(Vector2 other);
     std::string ToString();
     static Vector2 FromString(std::string);
+    Vector2 Rotate(float byRadians);
 
     //Operator overrides
     Vector2 operator*(const Vector2& other) const;

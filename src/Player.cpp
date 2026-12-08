@@ -14,11 +14,12 @@
 #include "Peer.hpp"
 #include "Node.hpp"
 
-Player::Player(SDL_Renderer* renderer) : Character(renderer, idleTexture) {
-    Body = new RigidBody({0, 400}, Character.Size().x, Character.Size().y, false);
+Player::Player(SDL_Renderer* renderer) : Character(renderer, Peer::GetInstance().ID) {
+    Body = new RigidBody({0, 400}, Character.Body.Size().x, Character.Body.Size().y, false);
     Body->Parent = this;
     textInput = new TextInput(renderer);
     Chat = new ChatLog(renderer);
+    Character.Following = Body;
 }
 
 Vector2 Player::MovementDirection() {
@@ -105,13 +106,12 @@ void Player::Update(float delta) {
 
 void Player::Draw() {
     Point cameraSpacePosition = Camera::GetInstance().WorldToScreenPoint(Body->Position);
-    Character.Move(cameraSpacePosition);
     Character.Draw();
 
     textInput->Position = cameraSpacePosition + Point(0, Body->Height) + Point(Body->Width/2, Body->Height/2);
     textInput->Draw();
 
-    Chat->Position = cameraSpacePosition + Point(0, -25) + Point(Body->Width/2, Body->Height/2);
+    Chat->Position = cameraSpacePosition + Point(0, -48) + Point(Body->Width/2, Body->Height/2);
     Chat->Update();
     Chat->Draw();
 }
@@ -119,9 +119,9 @@ void Player::Draw() {
 void Player::UpdateGiftSprite(bool gifting) {
     Gifting = gifting;
     if (Gifting) {
-        Character.SetTexture(giftingTexture);
+        Character.OfferHat();
     } else {
-        Character.SetTexture(idleTexture);
+        Character.CapHat();
     }
 }
 

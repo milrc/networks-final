@@ -83,6 +83,14 @@ Vector2 Vector2::FromString(std::string str) {
     v.y = std::stof(str.substr(9, 8));
     return v;
 }
+Vector2 Vector2::Rotate(float byRadians) {
+    float c = std::cos(byRadians);
+    float s = std::sin(byRadians);
+    return {
+        this->x * c - this->y * s,
+        this->x * s + this->y * c
+    };
+}
 
 //Operator overrides
 Vector2 Vector2::operator*(const Vector2& other) const {

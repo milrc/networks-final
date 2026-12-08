@@ -1,12 +1,13 @@
 #pragma once
 
+#include "Character.hpp"
 #include "Node.hpp"
 
 #include <SDL2/SDL.h>
 #include <string>
 
 #include "RigidBody.hpp"
-#include "Sprite.hpp"
+#include "Character.hpp"
 #include "ChatLog.hpp"
 #include "Player.hpp"
 
@@ -16,7 +17,7 @@ public:
     RigidBody* Body = nullptr;
     std::string idleTexture = "player.bmp";
     std::string giftingTexture = "crown.bmp";
-    Sprite Character;
+    Character Character;
     ChatLog* Chat = nullptr;
     bool Gifting = false;
     unsigned int ID;

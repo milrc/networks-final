@@ -11,6 +11,7 @@
 #include "Sprite.hpp"
 #include "TextInput.hpp"
 #include "ChatLog.hpp"
+#include "Character.hpp"
 
 class Player : public Node {
 public:
@@ -26,7 +27,7 @@ public:
     ChatLog* Chat = nullptr;
     std::string idleTexture = "player.bmp";
     std::string giftingTexture = "crown.bmp";
-    Sprite Character;
+    Character Character;
 
     constexpr static const float MAX_SPEED = 250.0;
     constexpr static const float ACCELERATION = 1200.0;

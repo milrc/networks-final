@@ -124,6 +124,14 @@ int main(int argc, char* args[]) {
                     } else if (packet.type == Packet::GIFT_ACCEPT) {
                         std::cout << packet.from << ": " << packet.about << " accepted my gift.\n";
                         player.UpdateGiftSprite(false);
+                        if (actors.at(packet.from).Character.Hat == nullptr) { //give our hat
+                            actors.at(packet.from).Character.Hat = player.Character.Hat;
+                            player.Character.Hat = nullptr;
+                        } else { // trade the hats
+                            Sprite* temp = actors.at(packet.from).Character.Hat;
+                            actors.at(packet.from).Character.Hat = player.Character.Hat;
+                            player.Character.Hat = temp;
+                        }
                         Peer::GetInstance().SendToAll(Packet(Packet::STATUS_CHANGE, Peer::GetInstance().ID, "0"), true);
                     } 
                 } else if (actors.contains(packet.about)) {// received update about someone we know

@@ -29,6 +29,21 @@ void Sprite::Draw() {
     SDL_RenderCopy(renderer, texture, &src, &dst);
 }
 
+void Sprite::Draw(float degrees, bool flipped) {
+    Point position = Point(dst.x, dst.y);
+    dst.x = position.x;
+    dst.y = position.y;
+    SDL_RenderCopyEx(renderer, texture, &src, &dst, degrees, NULL, flipped ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+}
+
+void Sprite::Draw(Point center, float degrees, bool flipped) {
+    Point position = Point(dst.x, dst.y);
+    dst.x = position.x;
+    dst.y = position.y;
+    SDL_Point _center = {center.x, center.y};
+    SDL_RenderCopyEx(renderer, texture, &src, &dst, degrees, &_center, flipped ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+}
+
 void Sprite::Move(Point position) {
     dst.x = position.x;
     dst.y = position.y;

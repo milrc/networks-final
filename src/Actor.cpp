@@ -11,11 +11,12 @@
 #include "Sprite.hpp"
 #include "Player.hpp"
 
-Actor::Actor(unsigned int id, SDL_Renderer* renderer) : Character(renderer, idleTexture) {
+Actor::Actor(unsigned int id, SDL_Renderer* renderer) : Character(renderer, id) {
     ID = id;
-    Body = new RigidBody({0, 400}, Character.Size().x, Character.Size().y, false);
+    Body = new RigidBody({0, 400}, Character.Body.Size().x, Character.Body.Size().y, false);
     Body->Parent = this;
     Chat = new ChatLog(renderer);
+    Character.Following = Body;
 }
 
 void Actor::Update(float delta) {
@@ -27,7 +28,7 @@ void Actor::Draw() {
     Character.Move(cameraSpacePosition);
     Character.Draw();
 
-    Chat->Position = cameraSpacePosition + Point(0, -25) + Point(Body->Width/2, Body->Height/2);
+    Chat->Position = cameraSpacePosition + Point(0, -48) + Point(Body->Width/2, Body->Height/2);
     Chat->Draw();
 }
 
@@ -38,9 +39,9 @@ void Actor::ParseStatus(std::string payload) {
 void Actor::UpdateGiftSprite(bool gifting) {
     Gifting = gifting;
     if (Gifting) {
-        Character.SetTexture(giftingTexture);
+        Character.OfferHat();
     } else {
-        Character.SetTexture(idleTexture);
+        Character.CapHat();
     }
 }
 
@@ -49,14 +50,34 @@ void Actor::ParseTransform(std::string payload) {
 }
 
 void Actor::HandlePlayerTouch(Player* player) {
-    if (Gifting && !player->Gifting) {
+    //if we are gifting and the player doesn't have a hat
+    if (Gifting && Character.Hat != nullptr && player->Character.Hat == nullptr) {
         //Accept gift
         Peer::GetInstance().SendToAll({Packet::GIFT_ACCEPT, ID, ""}, true);
 
+        //say thanks
         std::string thanks = "THANK YOU";
         std::cout << Peer::GetInstance().ID << ": " << thanks << '\n';
         player->Chat->Add(thanks);
         Peer::GetInstance().SendToAll({Packet::MESSAGE, Peer::GetInstance().ID, thanks}, true);
+
+        //give the hat
+        player->Character.Hat = Character.Hat;
+        Character.Hat = nullptr;
+    } else if (Gifting && Character.Hat != nullptr && player->Gifting && player->Character.Hat != nullptr) { //we want to trade
+        //Accept gift
+        Peer::GetInstance().SendToAll({Packet::GIFT_ACCEPT, ID, ""}, true);
+
+        //say thanks
+        std::string thanks = "THANK YOU";
+        std::cout << Peer::GetInstance().ID << ": " << thanks << '\n';
+        player->Chat->Add(thanks);
+        Peer::GetInstance().SendToAll({Packet::MESSAGE, Peer::GetInstance().ID, thanks}, true);
+
+        //trade hats
+        Sprite* temp = Character.Hat;
+        Character.Hat = player->Character.Hat; //take theirs
+        player->Character.Hat = temp; //give ours
     }
 }
 
