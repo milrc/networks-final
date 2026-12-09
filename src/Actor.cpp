@@ -17,10 +17,15 @@ Actor::Actor(unsigned int id, SDL_Renderer* renderer) : Character(renderer, id) 
     Body->Parent = this;
     Chat = new ChatLog(renderer);
     Character.Following = Body;
+    lerpValue = 0.5; // halfway to next position
 }
 
 void Actor::Update(float delta) {
     Chat->Update();
+    // 
+    Body->Position.Lerp(lastKnownPos, lerpValue);
+    Body->Velocity.Lerp(lastKnownVelocity, lerpValue);
+    // Body->Position = lastKnownPos;
 }
 
 void Actor::Draw() {
@@ -46,6 +51,13 @@ void Actor::UpdateGiftSprite(bool gifting) {
 }
 
 void Actor::ParseTransform(std::string payload) {
+    //check if this actor has been placed before and if not, move immediately
+    lastKnownPos = Vector2::FromString(payload.substr(0, 16));
+    lastKnownVelocity = Vector2::FromString(payload.substr(17, 16));
+}
+
+void Actor::ImmediateTransform(std::string payload) {
+    ParseTransform(payload);
     Body->FromString(payload);
 }
 

@@ -22,12 +22,18 @@ public:
     bool Gifting = false;
     unsigned int ID;
 
+    // actor handling
+    Vector2 lastKnownPos;
+    Vector2 lastKnownVelocity;
+    float lerpValue;
+
     Actor(unsigned int id, SDL_Renderer* renderer);
     void Update(float delta);
     void Draw();
     void UpdateGiftSprite(bool gifting);
     void ParseStatus(std::string payload);
     void ParseTransform(std::string payload);
+    void ImmediateTransform(std::string payload);
     void HandlePlayerTouch(Player* player);
     ~Actor();
 };
