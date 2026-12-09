@@ -36,7 +36,7 @@ void Character::Draw() {
     Body.Draw({8*PIXEL_SCALING, 16*PIXEL_SCALING}, rotation*90.0, flipped);
     Head.Draw({8*PIXEL_SCALING, 32*PIXEL_SCALING}, rotation*90.0, flipped);
     if (Hat != nullptr)
-        Hat->Draw();
+        Hat->Draw({8*PIXEL_SCALING, 32*PIXEL_SCALING}, rotation*90.0, false);
 }
 
 void Character::Move(Point position) {
