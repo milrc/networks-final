@@ -15,6 +15,7 @@
 #include "Global.h"
 #include "Box.hpp"
 #include "Peer.hpp"
+#include "Field.hpp"
 
 using namespace std;
 
@@ -60,6 +61,7 @@ int main(int argc, char* args[]) {
     SDL_Event event;
     Player player = Player(renderer);
     std::unordered_map<unsigned int, Actor> actors;
+    Field field(renderer, 2);
     std::vector<Box> boxes = {
         Box({200, 390}, 80, 40, true, GRAY, renderer),  // box 1
         Box({500, 360}, 80, 80, true, GRAY, renderer), // box 2
@@ -93,6 +95,7 @@ int main(int argc, char* args[]) {
         SDL_SetRenderDrawColor(renderer, BLACK, 0xFF);
         SDL_RenderClear(renderer);
 
+        field.Draw();
         for (Box& b : boxes)
             b.Draw();
         for (auto& pair : actors)
