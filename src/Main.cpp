@@ -63,10 +63,10 @@ int main(int argc, char* args[]) {
     std::unordered_map<unsigned int, Actor> actors;
     Field field(renderer, 121026);
     std::vector<Box> boxes = {
-        Box({0, LEVEL_H - 10}, LEVEL_W, 10, true, GRAY, renderer), // bottomWall
-        Box({0, 0}, 10, LEVEL_H, true, GRAY, renderer), // leftWall
-        Box({LEVEL_W - 10, 0}, 10, LEVEL_H, true, GRAY, renderer), // rightWall
-        Box({0, 0}, LEVEL_W, 10, true, GRAY, renderer) // topWall
+        Box({0, LEVEL_H - 10}, LEVEL_W, 10, true, BLACK, renderer), // bottomWall
+        Box({0, 0}, 10, LEVEL_H, true, BLACK, renderer), // leftWall
+        Box({LEVEL_W - 10, 0}, 10, LEVEL_H, true, BLACK, renderer), // rightWall
+        Box({0, 0}, LEVEL_W, 10, true, BLACK, renderer) // topWall
     };
 
     Camera::GetInstance().Follow(player.Body);

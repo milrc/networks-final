@@ -33,7 +33,7 @@ void Actor::Draw() {
     Character.Move(cameraSpacePosition);
     Character.Draw();
 
-    Chat->Position = cameraSpacePosition + Point(0, -48) + Point(Body->Width/2, Body->Height/2);
+    Chat->Position = cameraSpacePosition + Point(0, -56) + Point(Body->Width/2, Body->Height/2);
     Chat->Draw();
 }
 

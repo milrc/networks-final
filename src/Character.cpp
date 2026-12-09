@@ -32,7 +32,14 @@ void Character::Draw() {
     rotation *= mag;
     position += bobDirection;
     Move(position);
-    bool flipped = Following->Velocity.Dot(Vector2(1, 0)) < 0;
+    bool flipped;
+    if (Following->Velocity.DistanceTo({0, 0}) < 0.125) { //if stopped
+        flipped = movingLeft;
+    } else {
+        flipped = Following->Velocity.Dot(Vector2(1, 0)) < 0;
+        movingLeft = flipped;
+    }
+    
     Body.Draw({8*PIXEL_SCALING, 16*PIXEL_SCALING}, rotation*90.0, flipped);
     Head.Draw({8*PIXEL_SCALING, 32*PIXEL_SCALING}, rotation*90.0, flipped);
     if (Hat != nullptr)

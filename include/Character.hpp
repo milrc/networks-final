@@ -9,6 +9,7 @@
 #define NUM_HATS 2
 
 class Character {
+    bool movingLeft = false;
 public:
     RigidBody* Following;
     bool Offering = false;

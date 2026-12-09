@@ -22,7 +22,7 @@ TextRenderer::TextRenderer(SDL_Renderer* _renderer, std::string text) {
 }
 void TextRenderer::SetText(std::string text) {
     cleared = false;
-    textSurface = TTF_RenderText_Solid(font, text.c_str(), {WHITE});
+    textSurface = TTF_RenderText_Solid(font, text.c_str(), {BLACK});
     textTexture = SDL_CreateTextureFromSurface(renderer, textSurface);
 }
 void TextRenderer::Clear() {
