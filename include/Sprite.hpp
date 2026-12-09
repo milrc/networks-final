@@ -13,7 +13,10 @@ protected:
 public:
     Sprite(SDL_Renderer* _renderer, std::string name);
     Vector2 GetPosition();
+    void SetTexture(std::string filename);
     void Draw();
-    void Move(int x, int y);
+    void Draw(float degrees, bool flipped);
+    void Draw(Point center, float degrees, bool flipped);
+    void Move(Point position);
     Vector2 Size();
 };

@@ -3,6 +3,8 @@
 #include <cmath>
 #include <string>
 
+struct Point;
+
 struct Vector2 {
     float x;
     float y;
@@ -10,6 +12,8 @@ struct Vector2 {
     //constructors
     Vector2(float _x, float _y);
     Vector2(const Vector2&);
+    Vector2(Point point);
+    Vector2(std::string string);
     Vector2();
 
     //Helper Functions
@@ -27,6 +31,7 @@ struct Vector2 {
     bool Equals(Vector2 other);
     std::string ToString();
     static Vector2 FromString(std::string);
+    Vector2 Rotate(float byRadians);
 
     //Operator overrides
     Vector2 operator*(const Vector2& other) const;
@@ -52,9 +57,33 @@ struct Point {
     int x;
     int y;
     Point(int _x, int _y);
+    Point(const Point&);
     Point(Vector2 vector);
+    Point();
 
     Point SnapToInterval(int intervalLength);
+    Point DirectionTo(Point target) const;
+    bool Equals(Point other);
+    std::string ToString();
+
+    //Operator overrides
+    Point operator*(const Point& other) const;
+    Point operator*(const int& other) const;
+    Point operator/(const Point& other) const;
+    Point operator/(const int& other) const;
+    Point operator+(const Point& other) const;
+    Point operator-(const Point& other) const;
+    Point operator-() const;
+    Point& operator*=(const Point& other);
+    Point& operator*=(const int& other);
+    Point& operator/=(const Point& other);
+    Point& operator/=(const int& other);
+    Point& operator+=(const Point& other);
+    Point& operator-=(const Point& other);
+    bool operator==(const Point& other);
+    bool operator!=(const Point& other);
+
+    friend std::ostream& operator<<(std::ostream& os, const Point& point);
 };
 
 float MoveTowards(float from, float to, float delta);

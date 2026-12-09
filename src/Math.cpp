@@ -12,6 +12,11 @@ Vector2::Vector2(const Vector2& other) {
     x = other.x;
     y = other.y;
 }
+Vector2::Vector2(Point point) {
+    x = point.x;
+    y = point.y;
+}
+Vector2::Vector2(std::string string) : Vector2(FromString(string)) { }
 Vector2::Vector2() {
     x = 0;
     y = 0;
@@ -75,6 +80,14 @@ Vector2 Vector2::FromString(std::string str) {
     v.x = std::stof(str.substr(0, 8));
     v.y = std::stof(str.substr(9, 8));
     return v;
+}
+Vector2 Vector2::Rotate(float byRadians) {
+    float c = std::cos(byRadians);
+    float s = std::sin(byRadians);
+    return {
+        this->x * c - this->y * s,
+        this->x * s + this->y * c
+    };
 }
 
 //Operator overrides
@@ -146,13 +159,89 @@ Point::Point(int _x, int _y) {
     y = _y;
 }
 
+Point::Point(const Point& other) {
+    x = other.x;
+    y = other.y;
+}
+
 Point::Point(Vector2 vector) {
     x = (int)vector.x;
     y = (int)vector.y;
+}
+
+Point::Point() {
+    x = 0;
+    y = 0;
 }
 
 Point Point::SnapToInterval(int intervalLength) {
     int _x = x / intervalLength;
     int _y = y / intervalLength;
     return Point(_x * intervalLength, _y * intervalLength);
+}
+bool Point::Equals(Point other) {
+    return x == other.x && y == other.y;
+}
+std::string Point::ToString() {
+    std::string _x = std::format("{:8d}", x);
+    std::string _y = std::format("{:8d}", y);
+    return _x + _y;
+}
+
+//Operator overrides
+Point Point::operator*(const Point& other) const {
+    return {x*other.x, y*other.y};
+}
+Point Point::operator*(const int& other) const {
+    return {x*other, y*other};
+}
+Point Point::operator/(const Point& other) const {
+    return {x/other.x, y/other.y};
+}
+Point Point::operator/(const int& other) const {
+    return {x/other, y/other};
+}
+Point Point::operator+(const Point& other) const {
+    return {x+other.x, y+other.y};
+}
+Point Point::operator-(const Point& other) const {
+    return {x-other.x, y-other.y};
+}
+Point Point::operator-() const {
+    return {-x, -y};
+}
+Point& Point::operator*=(const Point& other) {
+    *this = *this * other;
+    return *this;
+}
+Point& Point::operator*=(const int& other) {
+    *this = *this * other;
+    return *this;
+}
+Point& Point::operator/=(const Point& other) {
+    *this = *this / other;
+    return *this;
+}
+Point& Point::operator/=(const int& other) {
+    *this = *this / other;
+    return *this;
+}
+Point& Point::operator+=(const Point& other) {
+    *this = *this + other;
+    return *this;
+}
+Point& Point::operator-=(const Point& other) {
+    *this = *this - other;
+    return *this;
+}
+bool Point::operator==(const Point& other) {
+    return Equals(other);
+}
+bool Point::operator!=(const Point& other) {
+    return !Equals(other);
+}
+
+std::ostream& operator<<(std::ostream& os, const Point& point) {
+    os << "{" << point.x << ", " << point.y << "}";
+    return os;
 }

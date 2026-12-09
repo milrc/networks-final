@@ -1,10 +1,14 @@
-#include "Global.h"
-#include "Math.hpp"
-#include "Physics.hpp"
 #include "RigidBody.hpp"
-#include "RayCast.hpp"
+
 #include <algorithm>
 #include <SDL2/SDL.h>
+
+#include "Actor.hpp"
+#include "Player.hpp"
+#include "Math.hpp"
+#include "Physics.hpp"
+#include "RayCast.hpp"
+#include "Peer.hpp"
 
 RigidBody::RigidBody(Vector2 position, float width, float height, bool _static) {
     Width = width;
@@ -121,19 +125,38 @@ void RigidBody::Update(float delta) {
         if (IsColliding(*prb)) {
             Vector2 normal = GetNormal(*prb);
             Vector2 point = GetPoint(*prb, normal);
-            //if not static: move away
+            //if we are not static: move away
             if (!Static)
                 ReactToCollision(*prb, point, normal, delta);
 
             //If the other object is not static: push them away
-            if (!prb->Static)
-                prb->AddForce(-normal * PUSH_FORCE * delta);
+            if (!prb->Static) {
+                Vector2 PushForce = -normal * PUSH_FORCE * delta;
+                AddForce(-PushForce/2.0); //push ourselves back (for feel)
+                if (Actor* a = dynamic_cast<Actor*>(prb->Parent)) {
+                    //if its an actor: send update to client
+                    if (Player* p = dynamic_cast<Player*>(Parent)) {
+                        if (!a->Gifting) { //don't push people back who are gifting
+                            prb->AddForce(PushForce);
+                            Peer::GetInstance().Send(a->ID, {Packet::FORCE_APPLIED, a->ID, PushForce.ToString()}, true);
+                        }
+                        a->HandlePlayerTouch(p);
+                    }
+                } else {
+                    //all non actors need to be pushed
+                    prb->AddForce(PushForce);
+                }
+            }
         }    
     }
 
     //If grounded: apply friction
     if (Grounded)
         Velocity = Velocity.Lerp({0, 0}, delta * FRICTION);
+}
+
+void RigidBody::Draw() {
+    //This is an invisible node
 }
 
 Vector2 RigidBody::Center() const {
@@ -147,6 +170,16 @@ Vector2 RigidBody::Center(Vector2 position) const {
 SDL_Rect RigidBody::GetRect() const {
     return {(int)Position.x, (int)Position.y, (int)Width, (int)Height};
 }
+
+std::string RigidBody::ToString() {
+    return Position.ToString() + Velocity.ToString();
+}
+
+void RigidBody::FromString(std::string payload) {
+    Position = Vector2::FromString(payload.substr(0, 16));
+    Velocity = Vector2::FromString(payload.substr(17, 16));
+}
+
 RigidBody::~RigidBody() {
     Physics::GetInstance().RemoveRigidBody(this);
 }

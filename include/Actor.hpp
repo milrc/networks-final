@@ -1,20 +1,33 @@
 #pragma once
-#include "Math.hpp"
-#include "RigidBody.hpp"
-#include "Buffer.hpp"
-#include "Sprite.hpp"
-#include "Camera.hpp"
+
+#include "Character.hpp"
+#include "Node.hpp"
+
 #include <SDL2/SDL.h>
 #include <string>
 
-class Actor {
-public:
-    RigidBody* Body = nullptr;
-    Sprite Character;
-    unsigned long long ID;
+#include "RigidBody.hpp"
+#include "Character.hpp"
+#include "ChatLog.hpp"
+#include "Player.hpp"
 
+class Actor : public Node {
 public:
-    Actor(unsigned long long id, std::string filename, SDL_Renderer* renderer);
+    Node* Parent = nullptr;
+    RigidBody* Body = nullptr;
+    std::string idleTexture = "player.bmp";
+    std::string giftingTexture = "crown.bmp";
+    Character Character;
+    ChatLog* Chat = nullptr;
+    bool Gifting = false;
+    unsigned int ID;
+
+    Actor(unsigned int id, SDL_Renderer* renderer);
+    void Update(float delta);
     void Draw();
+    void UpdateGiftSprite(bool gifting);
+    void ParseStatus(std::string payload);
+    void ParseTransform(std::string payload);
+    void HandlePlayerTouch(Player* player);
     ~Actor();
 };

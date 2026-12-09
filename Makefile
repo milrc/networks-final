@@ -12,13 +12,13 @@ ifeq ($(OS),Windows_NT)
     BUILD = build/windows
     TARGET = $(BUILD)/$(PROJ).exe
     SDL_FLAGS = -I$(PREFIX)/include/SDL2 -Dmain=SDL_main -I$(INC_DIR)/enet/include
-    LIBS = -L$(PREFIX)/lib -lmingw32 -lSDL2main -lSDL2 $(INC_DIR)/enet/enet64.lib -lws2_32 -lwinmm -static-libgcc -static-libstdc++
-    DLLS = $(BUILD)/SDL2.dll $(BUILD)/libwinpthread-1.dll
+    LIBS = -L$(PREFIX)/lib -lmingw32 -lSDL2main -lSDL2_ttf -lSDL2 $(INC_DIR)/enet/enet64.lib -lws2_32 -lwinmm -static-libgcc -static-libstdc++
+    DLLS = $(BUILD)/SDL2.dll $(BUILD)/libwinpthread-1.dll $(BUILD)/SDL2_ttf.dll
 else
     BUILD = build/linux
     TARGET = $(BUILD)/$(PROJ)
     SDL_FLAGS = $(shell sdl2-config --cflags)
-    LIBS = $(shell sdl2-config --libs)
+    LIBS = $(shell sdl2-config --libs) -lSDL2_ttf
 endif
 
 
@@ -37,8 +37,9 @@ build: $(TARGET) $(DLLS)
 $(TARGET): $(OBJS)
 	g++ $^ -o $@ $(LIBS)
 
-$(DLLS): ./SDL2.dll ./libwinpthread-1.dll
-	cp $^ $(BUILD)
+$(DLLS): $(BUILD)/%.dll: %.dll
+	@mkdir -p $(@D)
+	cp $< $@
 
 $(BUILD)/%.o: $(SRC_DIR)/%.cpp
 	@mkdir -p $(@D)

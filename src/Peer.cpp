@@ -1,10 +1,15 @@
+#include "Peer.hpp"
+
 #include <chrono>
 #include <queue>
 #include <string>
 #include <sys/time.h>
 #include <iostream>
 
-#include "Peer.hpp"
+Peer& Peer::GetInstance() {
+    static Peer instance;
+    return instance;
+}
 
 unsigned int Peer::generateID() {
     //seed the rng with current time
@@ -19,6 +24,9 @@ unsigned int Peer::generateID() {
 }
 
 Peer::Peer() {
+    //don't generate a new peer just by calling constructor
+}
+void Peer::Init() {
     ID = generateID();
     std::cout << "I am: " << ID << "\n";
     //Try to join server
@@ -26,6 +34,7 @@ Peer::Peer() {
     client = new Client(ID);
     connectionGiveUpTime = std::chrono::steady_clock::now()+std::chrono::seconds(2); //try to create a client
 }
+
 bool Peer::Poll(Packet& packet) {
     if (lookingForConnection) return false; //not connected
     if (unresolvedPackets.empty()) {
@@ -70,7 +79,8 @@ void Peer::Process() {
                         //someone connected to us
                         id = event.data;
                     }
-                    knownPeers[id] = event.peer;
+                    IDToPeer[id] = event.peer;
+                    PeerToID[event.peer] = id;
                     unresolvedPackets.push({Packet::PEER_JOIN, id, ""});
                 }
                 break;
@@ -80,14 +90,10 @@ void Peer::Process() {
                 } else {
                     //someone else lost connection
                     pendingPeers.erase(event.peer); //remove if they were pending
-                    //find address for that peer if they were known
-                    for (auto it = knownPeers.begin(); it != knownPeers.end(); ++it) {
-                        if (it->second == event.peer) {
-                            unresolvedPackets.push({Packet::PEER_LEFT, it->first, ""});
-                            knownPeers.erase(it);
-                            break;
-                        }
-                    }
+
+                    unresolvedPackets.push({Packet::PEER_LEFT, PeerToID[event.peer], ""});
+                    IDToPeer.erase(PeerToID[event.peer]);
+                    PeerToID.erase(event.peer);
                 }
                 break;
             case ENET_EVENT_TYPE_RECEIVE: {
@@ -110,27 +116,28 @@ void Peer::Process() {
 }
 void Peer::createNewPeer(Packet& p) {
     if (p.type != Packet::PEER_JOIN) return;
-    if (p.from == ID || knownPeers.contains(p.from)) return; //about our client or already known
+    if (p.about == ID || IDToPeer.contains(p.about)) return; //about our client or already known
 
     //"host:port"
     size_t colon = p.payload.find(':');
     if (colon == std::string::npos) return;
     ENetAddress address;
-    address.host = (enet_uint32)std::stoul(p.payload.substr(0, colon)); //steal unsigned long from payloadd
+    address.host = (enet_uint32)std::stoul(p.payload.substr(0, colon)); //steal unsigned long from payload
     address.port = (enet_uint16)std::stoul(p.payload.substr(colon + 1)); //steal port
 
     ENetPeer* newPeer = client->ConnectTo(address, ID);
     if (newPeer != nullptr)
-        pendingPeers[newPeer] = p.from;
+        pendingPeers[newPeer] = p.about;
 }
-void Peer::Send(unsigned int id, Packet p) {
-    auto it = knownPeers.find(id);
-    if (it != knownPeers.end())
-        client->Send(it->second, p);
+void Peer::Send(unsigned int id, Packet p, bool reliable) {
+    p.from = ID;
+    if (IDToPeer.contains(id))
+        client->Send(IDToPeer[id], p, reliable);
 }
-void Peer::SendToAll(Packet p) {
-    for (auto [id, peer] : knownPeers) {
-        client->Send(peer, p);
+void Peer::SendToAll(Packet p, bool reliable) {
+    p.from = ID;
+    for (auto [id, peer] : IDToPeer) {
+        client->Send(peer, p, reliable);
     }
 }
 Peer::~Peer() {

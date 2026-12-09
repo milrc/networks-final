@@ -11,7 +11,7 @@ Box::Box(Vector2 _position, float width, float height, bool _static, uint8_t _r,
 
 void Box::Draw() {
     // Convert block from world space to screen space using camera conversion.
-    SDL_Rect blockScreenRect = Camera::GetInstance().worldToScreenRect(Body->GetRect());
+    SDL_Rect blockScreenRect = Camera::GetInstance().WorldToScreenRect(Body->GetRect());
     
     // Skip drawing if the block is fully off screen
     if (blockScreenRect.x + blockScreenRect.w < 0 || blockScreenRect.x > SCREEN_W ||
