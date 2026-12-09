@@ -61,7 +61,7 @@ int main(int argc, char* args[]) {
     SDL_Event event;
     Player player = Player(renderer);
     std::unordered_map<unsigned int, Actor> actors;
-    Field field(renderer, 2);
+    Field field(renderer, 121026);
     std::vector<Box> boxes = {
         Box({200, 390}, 80, 40, true, GRAY, renderer),  // box 1
         Box({500, 360}, 80, 80, true, GRAY, renderer), // box 2

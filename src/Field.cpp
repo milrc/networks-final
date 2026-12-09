@@ -19,7 +19,7 @@ void Field::CreateField(int width, int height) {
 
     for(int w = 0; w < width; w++){
         for(int h = 0; h < height; h++) {
-            Sprite spr(this->renderer, "terrain/forest_"+std::format("{:1}", ((w*seed) + (h/seed))%5)+".bmp");
+            Sprite spr(this->renderer, "terrain/forest_"+std::format("{:1}", (w/(h+1)*seed)%5)+".bmp");
             spr.Move({(w*spriteSize.first)*PIXEL_SCALING, (h*spriteSize.second)*PIXEL_SCALING});
             fieldSprites.push_back(spr);
         }
