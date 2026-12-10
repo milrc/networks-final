@@ -39,7 +39,7 @@ bool Client::init() {
 
 Client::Client(unsigned int id) {
     init();
-    enet_address_set_host(&address, "127.0.0.1");
+    address.host = ENET_HOST_BROADCAST;
     address.port = 41416;
 
     client = createClient();

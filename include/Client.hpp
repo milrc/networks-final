@@ -15,13 +15,6 @@ public:
     ENetAddress address;
     ENetHost* client;
 
-    /**
-     * @brief Client with a specified ID. Exists on localhost.
-     * 
-     * Port - 41416
-     * 
-     * @param id Client identifier
-     */
     Client(unsigned int id);
     bool Connect();
     bool FetchEvent(ENetEvent& event);
